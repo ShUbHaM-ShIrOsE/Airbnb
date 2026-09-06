@@ -1,0 +1,71 @@
+<% layout ("/layouts/boilerplate") %>
+<div class="row mt-3">
+  <div class="col-8 offset-2">
+    <body>
+      <br />
+      <h2>Enter UR New Listing Details</h2>
+      <form action="/listings" method="post">
+        <div class="mb-3">
+          <label for="title" class="form-label">Title</label>
+          <input
+            type="text"
+            placeholder="Enter Ur Title"
+            name="listing[title]"
+            class="form-control"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" name="listing[description]"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="image" class="form-label">Image Link</label>
+          <input
+            type="text"
+            placeholder="Enter Ur Image/Url Link"
+            name="listing[image][url]"
+            class="form-control"
+          />
+        </div>
+
+        <div class="row">
+          <div class="mb-3 col-md-4">
+            <label for="price" class="form-label">Price</label>
+            <input
+              type="number"
+              placeholder="Enter Ur Price"
+              name="listing[price]"
+              class="form-control"
+            />
+          </div>
+
+          <div class="mb-3 col-md-8">
+            <label for="country" class="form-label">Country</label>
+            <input
+              type="text"
+              placeholder="Enter Ur Country"
+              name="listing[country]"
+              class="form-control"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="location" class="form-label">Location</label>
+          <input
+            type="text"
+            placeholder="Enter Ur Location"
+            name="listing[location]"
+            class="form-control"
+          />
+        </div>
+
+        <br /><br /><br />
+        <button class="btn btn-dark btn-color">Add</button>
+        <br /><br /><br />
+      </form>
+    </body>
+  </div>
+</div>
