@@ -3,7 +3,13 @@
   <div class="col-8 offset-2">
     <h2>Enter UR Updated Listing Details</h2>
 
-    <form action="/listings/<%= foundListing._id%>?_method=PUT" method="post">
+    <form
+      action="/listings/<%= foundListing._id%>?_method=PUT"
+      method="post"
+      id="edit-listing-form"
+      novalidate
+      class="needs-validation"
+    >
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
         <input
@@ -11,12 +17,13 @@
           value="<%= foundListing.title%>"
           name="listing[title]"
           class="form-control"
+          required
         />
       </div>
 
       <div class="mb-3">
         <label for="description" class="form-label">Description</label>
-        <textarea name="listing[description]" class="form-control">
+        <textarea name="listing[description]" class="form-control" required>
 <%= foundListing.description%></textarea
         >
       </div>
@@ -28,6 +35,8 @@
           value="<%= foundListing.image && foundListing.image.url ? foundListing.image.url : foundListing.image %>"
           name="listing[image][url]"
           class="form-control"
+          type="url"
+          required
         />
       </div>
 
@@ -39,6 +48,8 @@
             value="<%= foundListing.price%>"
             name="listing[price]"
             class="form-control"
+            min="0"
+            required
           />
         </div>
 
@@ -49,6 +60,7 @@
             value="<%= foundListing.country%>"
             name="listing[country]"
             class="form-control"
+            required
           />
         </div>
       </div>
@@ -60,11 +72,32 @@
           value="<%= foundListing.location%>"
           name="listing[location]"
           class="form-control"
+          required
         />
       </div>
       <br /><br />
-      <button class="btn btn-dark btn-edit">Edit</button>
+      <button
+        class="btn btn-dark btn-edit"
+        type="submit"
+        id="edit-listing-button"
+      >
+        Edit
+      </button>
       <br /><br />
     </form>
+    <!-- <script>
+      document
+        .getElementById("edit-listing-form")
+        .addEventListener("submit", function (event) {
+          if (!this.checkValidity()) {
+            event.preventDefault();
+            this.reportValidity();
+            return;
+          }
+          const button = document.getElementById("edit-listing-button");
+          button.disabled = true;
+          button.textContent = "Saving...";
+        });
+    </script> -->
   </div>
 </div>
