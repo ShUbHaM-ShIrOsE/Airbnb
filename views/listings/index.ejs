@@ -6,7 +6,7 @@
   <% for (const listing of allListings) { %>
     <div class="col">
       <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
-        <div class="card h-100">
+        <div class="card h-100 listing-card">
           <img
             src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80' %>"
             class="card-img-top"
