@@ -9,6 +9,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/expressErrors.js");
 const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -24,8 +25,22 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 
+const dbUrl = process.env.ATLAS_URL;
+const store = MongoStore.create({
+  mongoUrl: dbUrl,
+  cryto: {
+    secret: process.env.SECRET,
+  },
+  touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+  console.log("ERROR IN SESSION STORE", err);
+});
+
 const sessionOptions = {
-  secret: "mysecret",
+  store,
+  secret: process.env.SECRET,
   resave: false,
   saveUninitialized: true,
   cookie: {
@@ -34,10 +49,6 @@ const sessionOptions = {
     httpOnly: true,
   },
 };
-
-// app.get("/", (req, res) => {
-//   res.send("hi iam groot!!!");
-// });
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -65,7 +76,7 @@ app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 
 async function main() {
-  await mongoose.connect("mongodb://127.0.0.1:27017/AirBNB");
+  await mongoose.connect(dbUrl);
 }
 
 main()
