@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const Review = require("./reviews.js");
+const { ref } = require("joi");
 
 const listSchema = new Schema({
   title: {
@@ -9,16 +10,8 @@ const listSchema = new Schema({
   },
   description: String,
   image: {
+    url: String,
     filename: String,
-    url: {
-      type: String,
-      default:
-        "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80",
-      set: (value) =>
-        value === ""
-          ? "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80"
-          : value,
-    },
   },
   price: {
     type: Number,
@@ -39,6 +32,21 @@ const listSchema = new Schema({
       ref: "Review",
     },
   ],
+  owner: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+  },
+  geometry: {
+    type: {
+      type: String, // Don't do `{ location: { type: String } }`
+      enum: ["Point"], // 'location.type' must be 'Point'
+      required: true,
+    },
+    coordinates: {
+      type: [Number],
+      required: true,
+    },
+  },
 });
 
 listSchema.post("findOneAndDelete", async (listing) => {

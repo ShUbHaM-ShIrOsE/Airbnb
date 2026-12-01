@@ -1,95 +1,41 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const ExpressError = require("../utils/expressErrors.js");
-const { listingSchema, reviewSchema } = require("../schema.js");
-const listing = require("../models/listing");
-const { isLoggedIn } = require("../middleware.js");
+const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
+const listingController = require("../controllers/listings.js");
+const multer = require("multer");
+const { storage } = require("../cloudConfig.js");
+const upload = multer({ storage });
 
-const validateListing = (req, res, next) => {
-  let { error } = listingSchema.validate(req.body);
-  if (error) {
-    let errMSg = error.details.map((el) => el.message).join(",");
-    throw new ExpressError(400, errMSg);
-  } else {
-    next();
-  }
-};
+router
+  .route("/")
+  .get(wrapAsync(listingController.index))
+  .post(
+    isLoggedIn,
+    upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(listingController.createListing),
+  );
 
-router.get(
-  "/",
-  wrapAsync(async (req, res) => {
-    const allListings = await listing.find({});
-    res.render("./listings/index.ejs", { allListings });
-  }),
-);
+router.get("/new", isLoggedIn, listingController.renderNewForm);
 
-router.get("/new", isLoggedIn, async (req, res) => {
-  res.render("/listings/new.ejs");
-});
-
-router.get(
-  "/:id",
-  wrapAsync(async (req, res) => {
-    let { id } = req.params;
-    const foundListing = await listing.findById(id).populate("reviews");
-    if (!foundListing) {
-      req.flash("error", "listing u reqested doesnt exist");
-      return res.redirect("/listings");
-    }
-
-    res.render("listings/show.ejs", { listing: foundListing });
-  }),
-);
-
-router.post(
-  "/",
-  isLoggedIn,
-  validateListing,
-  wrapAsync(async (req, res, next) => {
-    const newListing = new listing(req.body.listing);
-    await newListing.save();
-    req.flash("success", "new listing created");
-    res.redirect("/listings");
-  }),
-);
+router
+  .route("/:id")
+  .get(wrapAsync(listingController.showListing))
+  .put(
+    isLoggedIn,
+    isOwner,
+    upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(listingController.updateListings),
+  )
+  .delete(isLoggedIn, isOwner, wrapAsync(listingController.deleteListings));
 
 router.get(
   "/:id/edit",
   isLoggedIn,
-  wrapAsync(async (req, res) => {
-    let { id } = req.params;
-    const foundListing = await listing.findById(id);
-    if (!foundListing) {
-      req.flash("error", "listing u reqested doesnt exist");
-      return res.redirect("/listings");
-    }
-
-    res.render("listings/edit.ejs", { foundListing });
-  }),
-);
-
-router.put(
-  "/:id",
-  isLoggedIn,
-  validateListing,
-  wrapAsync(async (req, res) => {
-    let { id } = req.params;
-    await listing.findByIdAndUpdate(id, { ...req.body.listing });
-    res.redirect(`/listings/${id}`);
-  }),
-);
-
-router.delete(
-  "/:id",
-  isLoggedIn,
-  wrapAsync(async (req, res) => {
-    let { id } = req.params;
-    let deletedListing = await listing.findByIdAndDelete(id);
-    console.log(deletedListing);
-    req.flash("success", "listing deleted");
-    res.redirect("/listings");
-  }),
+  isOwner,
+  wrapAsync(listingController.renderEditform),
 );
 
 module.exports = router;

@@ -9,6 +9,7 @@
       id="edit-listing-form"
       novalidate
       class="needs-validation"
+      enctype="multipart/form-data"
     >
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
@@ -29,15 +30,18 @@
       </div>
 
       <div class="mb-3">
-        <label for="image" class="form-label">Image</label>
-        <input
-          type="text"
-          value="<%= foundListing.image && foundListing.image.url ? foundListing.image.url : foundListing.image %>"
-          name="listing[image][url]"
-          class="form-control"
-          type="url"
-          required
+        <p>Original listing Image</p>
+        <img
+          src="<%= originalImageUrl %>"
+          alt="no img to preview"
+          height="200px"
+          width="200px"
         />
+      </div>
+
+      <div class="mb-3">
+        <label for="image" class="form-label">Image</label>
+        <input type="file" name="listing[image]" class="form-control" />
       </div>
 
       <div class="row">

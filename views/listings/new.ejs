@@ -10,6 +10,7 @@
         novalidate
         id="new-listing-form"
         class="needs-validation"
+        enctype="multipart/form-data"
       >
         <div class="mb-3">
           <label for="title" class="form-label">Title</label>
@@ -33,14 +34,9 @@
         </div>
 
         <div class="mb-3">
-          <label for="image" class="form-label">Image Link</label>
-          <input
-            type="text"
-            placeholder="Enter Ur Image/Url Link"
-            name="listing[image][url]"
-            class="form-control"
-            type="url"
-          />
+          <label for="image" class="form-label">Upload Image</label>
+          <input name="listing[image]" class="form-control" type="file" />
+          required
         </div>
 
         <div class="row">
